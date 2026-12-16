@@ -18,8 +18,10 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# env files
+# env files — never commit local or production secrets
 .env*.local
+.env.production
+.env.local
 supabase/.temp/
 
 # typescript

@@ -6,7 +6,7 @@ const comments=[1,2,3].map(n=>({id:'comment-'+n,name:'Listener '+n,text:'Thought
 async function mount(t,{lang='zh',rows=comments,fail=false,delay=false}={}) {
  const calls=[];let reviewed=0,release;
  const ui=await mountMv(t,'src/components/blind-work-comments.tsx',{trackId:'selected-A',version:0,onReview(){reviewed++;}},{
-  '@/lib/i18n':{useI18n:()=>({lang})},'@/lib/battle-retro-copy':{battleRetroCopy},'lucide-react':{MessageSquare:()=>null},'./battle-retro.module.css':{__esModule:true,default:{}},
+  '@/lib/i18n':{useI18n:()=>({lang})},'@/lib/battle-retro-copy':{battleRetroCopy},'@/components/jury-team-badge':{__esModule:true,default:()=>null},'lucide-react':{MessageSquare:()=>null},'./battle-retro.module.css':{__esModule:true,default:{}},
  },{fetch:async(url,init)=>{calls.push({url,init});if(delay&&url.includes('selected-A'))await new Promise(resolve=>{release=resolve;});return {ok:!fail,json:async()=>({comments:url.includes('selected-B')?[{...comments[0],name:'Next listener'}]:rows})};}});
  return {...ui,calls,reviewed:()=>reviewed,release:()=>release?.(),button:label=>ui.nodes().find(n=>n.type==='button'&&text(n)===label)?.props};
 }

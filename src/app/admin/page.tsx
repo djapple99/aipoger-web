@@ -12,6 +12,7 @@ type AdminState = "checking" | "login" | "denied" | "ready";
 
 const modules = [
   { href: "/admin/ai-music-bible", title: "聖經內容工作台", label: "練功聖經", description: "直接編輯 Prompt、歌詞招式與台語調音條目。", tone: "orange" },
+  { href: "/admin/jury", title: "AIPOGER 評審團", label: "歌詞短評", description: "審今日歌詞短評：OK 發、修改或不發。", tone: "orange" },
   { href: "/admin/comments", title: "評論管理中控台", label: "社群安全", description: "集中查看歌曲、Choice 與聖經評論及檢舉。", tone: "cyan" },
   { href: "/admin/moderation", title: "檢舉與投稿管理", label: "內容審查", description: "處理檢舉、隱藏、恢復與投稿狀態。", tone: "rose" },
   { href: "/admin/analytics", title: "Analytics", label: "數據", description: "查看會員、播放、互動與成長訊號。", tone: "yellow" },

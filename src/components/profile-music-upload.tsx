@@ -20,6 +20,7 @@ import { IMAGE_UPLOAD_ACCEPT, imageContentType, isAllowedImageUploadFile } from 
 import { LISTEN_BAR_DESCRIPTION_DISPLAY_UNITS, LISTEN_BAR_SHORT_FIELD_DISPLAY_UNITS, limitListenBarDisplayText } from "@/lib/listen-bar-field-limits";
 import { LISTEN_BAR_AUDIO_UPLOAD_ACCEPT, LISTEN_BAR_AUDIO_UPLOAD_MAX_BYTES, LISTEN_BAR_AUDIO_UPLOAD_MAX_LABEL, isAllowedListenBarAudioFile, isListenBarStorageSizeLimitError, listenBarAudioContentType, listenBarAudioSizeLabel, uploadListenBarAudioFile } from "@/lib/listen-bar-upload-policy";
 import { LISTEN_BAR_AUDIO_BUCKET, LISTEN_BAR_COVER_BUCKET, type ListenBarTrackRow } from "@/lib/listen-bar";
+import { submissionLyricsSatisfied } from "@/lib/jury/lyrics";
 type PublicUploadForm = { title: string; artist: string; aiTool: string; genre: string; album: string; description: string; youtubeUrl: string };
 const initialPublicUploadForm: PublicUploadForm = { title: "", artist: "", aiTool: "", genre: "", album: "", description: "", youtubeUrl: "" };
 function barText(lang: string, zh: string, en: string, ja: string, ko: string) {
@@ -103,6 +104,7 @@ export default function ProfileMusicUpload({ userId, creatorDefaultName, onSubmi
   }, [publicAudioFile]);
   const [publicCoverFile, setPublicCoverFile] = useState<File | null>(null);
   const [publicLyricsText, setPublicLyricsText] = useState("");
+  const [instrumental, setInstrumental] = useState(false);
   const [publicUploadBusy, setPublicUploadBusy] = useState(false);
   const [publicUploadMessage, setPublicUploadMessage] = useState("");
   const [publicUploadError, setPublicUploadError] = useState("");
@@ -282,6 +284,10 @@ export default function ProfileMusicUpload({ userId, creatorDefaultName, onSubmi
       setPublicUploadError(t("listen_bar_genre_required"));
       return;
     }
+    if (!submissionLyricsSatisfied({ workKind, lyrics: publicLyricsText, instrumental })) {
+      setPublicUploadError(barText(lang, "請貼上歌詞，或勾選純音樂。純音樂不會進入評審團。", "Add lyrics, or mark this as instrumental. Instrumentals are not reviewed.", "歌詞を貼るか、インストにチェック。インストは審査対象外です。", "가사를 넣거나 연주곡을 선택하세요. 연주곡은 심사하지 않습니다。"));
+      return;
+    }
     if (publicUploadBlocked || (!pendingSubmission.current && !!uploadQuota && uploadQuota.used >= 3 && !uploadQuota.unlimited && !confirmedCredit)) {
       setPublicUploadError(publicUploadBlockedMessage);
       return;
@@ -361,7 +367,8 @@ export default function ProfileMusicUpload({ userId, creatorDefaultName, onSubmi
         audio_path: audioPath,
         cover_path: coverPath,
         audio_sha256: audioSha256,
-        lyrics: publicLyricsText.trim() || null,
+        lyrics: instrumental ? (publicLyricsText.trim() || null) : publicLyricsText.trim(),
+        is_instrumental: workKind === "album" ? false : instrumental,
         sort_order: 1000,
         is_active: true,
         source: "community",
@@ -387,6 +394,7 @@ export default function ProfileMusicUpload({ userId, creatorDefaultName, onSubmi
       setPublicAudioFile(null);
       setPublicCoverFile(null);
       setPublicLyricsText("");
+      setInstrumental(false);
       setPublicUploadForm({
         ...initialPublicUploadForm,
         artist: limitListenBarDisplayText(creatorDefaultName, LISTEN_BAR_SHORT_FIELD_DISPLAY_UNITS),
@@ -555,7 +563,17 @@ export default function ProfileMusicUpload({ userId, creatorDefaultName, onSubmi
                   </div>
                 )}
 
-                <details><summary className="cursor-pointer text-sm">{barText(lang,"封面、歌詞與更多資料（選填）","Artwork, lyrics and more (optional)","画像・歌詞・追加情報（任意）","표지, 가사, 추가 정보(선택)")}</summary><div className="mt-2"><div className="mb-2 grid gap-2 sm:grid-cols-2">                  <input
+                {workKind !== "album" ? <div className="grid gap-2">
+                  <textarea
+                    value={publicLyricsText}
+                    onChange={(event) => setPublicLyricsText(event.target.value.slice(0, 12000))}
+                    rows={4}
+                    required={!instrumental}
+                    placeholder={barText(lang, "歌詞（必填。純音樂請勾選下方）", "Lyrics (required unless instrumental)", "歌詞（必須。インストは下を選択）", "가사(필수. 연주곡은 아래를 선택)")}
+                    className="min-h-24 w-full resize-y rounded-xl border border-white/10 bg-black/62 px-3 py-2 text-sm font-bold leading-6 text-white outline-none transition placeholder:text-zinc-600 focus:border-orange-300 focus:ring-2 focus:ring-orange-300/18"
+                  />
+                </div> : null}
+                <details><summary className="cursor-pointer text-sm">{barText(lang,"封面與更多資料（選填）","Artwork and more (optional)","画像とその他（任意）","표지와 추가 정보(선택)")}</summary><div className="mt-2"><div className="mb-2 grid gap-2 sm:grid-cols-2">                  <input
                     value={publicUploadForm.album}
                     onChange={(event) => setPublicUploadForm((current) => ({
                       ...current,
@@ -601,15 +619,9 @@ export default function ProfileMusicUpload({ userId, creatorDefaultName, onSubmi
                   </label>
                 </div>
 
-                <textarea
-                  value={publicLyricsText}
-                  onChange={(event) => setPublicLyricsText(event.target.value.slice(0, 12000))}
-                  rows={3}
-                  placeholder={barText(lang, "貼上歌詞，LRC 時間碼可同步播放...", "Paste lyrics; LRC timestamps can sync...", "歌詞を貼り付け。LRCタイムコードで同期できます…", "가사를 붙여 넣으세요. LRC 타임코드로 동기화할 수 있습니다…")}
-                  className="min-h-20 w-full resize-y rounded-xl border border-white/10 bg-black/62 px-3 py-2 text-sm font-bold leading-6 text-white outline-none transition placeholder:text-zinc-600 focus:border-orange-300 focus:ring-2 focus:ring-orange-300/18"
-                />
 </div></details>
                 <label className="flex gap-2 text-sm"><input type="checkbox" checked={rightsConfirmed} onChange={e => setRightsConfirmed(e.target.checked)} />{barText(lang,"這是我的作品，或已取得投稿授權。","I own the work or have permission to submit it.","自作または投稿の許可を得た作品です。","직접 만든 작품이거나 제출 허가를 받았습니다.")}</label>
+                {workKind !== "album" ? <label className="flex gap-2 text-sm"><input type="checkbox" checked={instrumental} onChange={e => setInstrumental(e.target.checked)} />{barText(lang,"純音樂（沒有歌詞，不進入評審團）","Instrumental (no lyrics, not reviewed)","インスト（歌詞なし、審査対象外）","연주곡(가사 없음, 심사 제외)")}</label> : null}
                 <button
                   type="submit"
                   disabled={publicUploadBusy || publicUploadBlocked || (!pendingSubmission.current && !!uploadQuota && uploadQuota.used >= 3 && !uploadQuota.unlimited && !confirmedCredit) || !publicAudioFile || !rightsConfirmed}

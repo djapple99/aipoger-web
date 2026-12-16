@@ -3,9 +3,10 @@ import { useEffect, useState } from "react";
 import { MessageSquare } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { battleRetroCopy } from "@/lib/battle-retro-copy";
+import JuryTeamBadge from "@/components/jury-team-badge";
 import styles from "./battle-retro.module.css";
 
-type Comment = { id: string; name: string; text: string; createdAt: string };
+type Comment = { id: string; name: string; text: string; createdAt: string; badge?: string | null };
 export default function BlindWorkComments({ trackId, version, onReview }: { trackId: string; version: number; onReview: () => void }) {
   const { lang } = useI18n(), c = battleRetroCopy(lang);
   const [comments, setComments] = useState<Comment[]>([]), [loading, setLoading] = useState(true);
@@ -30,7 +31,7 @@ export default function BlindWorkComments({ trackId, version, onReview }: { trac
       <button type="button" onClick={onReview}><MessageSquare size={16}/>{c.reviewSong}</button></div>
     {loading ? <p className={styles.revealCommentsState} role="status">{c.commentsLoading}</p>
       : failed ? <p className={styles.revealCommentsState} role="alert">{c.commentsFailed}<button type="button" onClick={() => setRetry(n => n + 1)}>{c.retry}</button></p>
-      : latest.length ? <div className={styles.revealCommentList}>{latest.map(comment => <div className={styles.revealComment} key={comment.id}><strong>{comment.name}</strong><p>{comment.text}</p></div>)}</div>
+      : latest.length ? <div className={styles.revealCommentList}>{latest.map(comment => <div className={styles.revealComment} key={comment.id}><strong>{comment.name}</strong><JuryTeamBadge badge={comment.badge} /><p>{comment.text}</p></div>)}</div>
         : <p className={styles.revealCommentsState}>{c.firstReview}</p>}
   </div>;
 }
