@@ -16,9 +16,10 @@ import { homeCopy } from "@/lib/home-copy";
 import { mvCopy } from "@/lib/mv-copy";
 import { supabase } from "@/lib/supabase";
 import type { HomeWork } from "@/lib/home-discovery";
+import JuryTeamBadge from "@/components/jury-team-badge";
 import styles from "./home-editorial.module.css";
 
-type Comment = { id: string; name: string; text: string; createdAt: string };
+type Comment = { id: string; name: string; text: string; createdAt: string; badge?: string | null };
 export default function HomeWorkFeedback({ work, onClose, onChange, returnPath = "/", showVideo = false, externalMedia, mediaContent, inline = false, reviewSurface, supportNote, autoPlay = false, videoControls, shareControl, onVideoEnded, onVideoUnavailable, onReviewBusy }: { work: HomeWork; onClose: () => void; onChange: () => void; returnPath?: string; showVideo?: boolean; externalMedia?: ExternalMusic | null; mediaContent?: ReactNode; inline?: boolean; reviewSurface?: "music" | "mv"; supportNote?: string; autoPlay?: boolean; videoControls?: ReactNode; shareControl?: ReactNode; onVideoEnded?: () => void; onVideoUnavailable?: () => void; onReviewBusy?: (busy: boolean) => void }) {
   const { lang } = useI18n(); const copy = homeCopy(lang);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -193,7 +194,7 @@ export default function HomeWorkFeedback({ work, onClose, onChange, returnPath =
           </div>
           <section id="mv-public-comments" className={styles.feedbackComments} aria-label={copy.comments}>
             {loading ? <p role="status">{copy.loadingComments}</p> : readFailed ? <p role="alert">{copy.error}</p>
-              : comments.length ? comments.map(item => <article key={item.id} id={`comment-${item.id}`}><strong>{item.name}</strong><p>{item.text}</p><WorkCommentReplies commentId={item.id} lang={lang} state={replyState} onBusy={active => setReviewActivity(item.id, active)} /></article>)
+              : comments.length ? comments.map(item => <article key={item.id} id={`comment-${item.id}`}><strong>{item.name}</strong><JuryTeamBadge badge={item.badge} /><p>{item.text}</p><WorkCommentReplies commentId={item.id} lang={lang} state={replyState} onBusy={active => setReviewActivity(item.id, active)} /></article>)
                 : <p>{copy.firstComment}</p>}
           </section>
           {replyState.failed ? <div role="alert" className={styles.replyError}>{workReplyCopy(lang).error} <button type="button" onClick={replyState.retry}>{workReplyCopy(lang).retry}</button></div> : null}

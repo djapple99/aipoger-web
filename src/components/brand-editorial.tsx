@@ -43,6 +43,7 @@ export default function BrandEditorial({ kind }: { kind: "about" | "partners" })
             <p className={styles.eyebrow}>{lang !== "en" ? <>{copy.aboutLabel}<span aria-hidden="true"> / </span></> : null}<span lang="en">ABOUT AIPOGER</span></p>
             <h1 id="brand-title">{copy.aboutTitle.map(line => <span key={line}>{line}{" "}</span>)}</h1>
             <p className={styles.lead}>{copy.aboutLead}</p>
+            <p className={styles.lead}>{copy.juryNote}</p>
             <div className={styles.heroActions}><Link className={styles.primary} href={withLang("/ai-music")}>{copy.explore}<ArrowRight size={22} aria-hidden="true" /></Link><Link className={styles.textLink} href={withLang("/rank")}>{copy.community}</Link></div>
           </div>
         </section>

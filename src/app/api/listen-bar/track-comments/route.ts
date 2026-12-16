@@ -8,6 +8,7 @@ type StoredTrackComment = {
   name: string;
   text: string;
   createdAt: string;
+  badge?: "team";
 };
 
 type TrackCommentDatabase = {
@@ -28,6 +29,7 @@ type TrackCommentDatabase = {
           body: string;
           created_at: string;
           moderation_status?: "visible" | "hidden";
+          is_jury?: boolean | null;
         };
         Insert: {
           track_id: string;
@@ -104,6 +106,18 @@ function isMissingModerationColumn(error: unknown): boolean {
   return /moderation_status|column.*does not exist|PGRST204|schema cache/i.test(text);
 }
 
+function isMissingJuryColumn(error: unknown): boolean {
+  const text = error && typeof error === "object"
+    ? [
+        (error as { message?: string }).message,
+        (error as { details?: string }).details,
+        (error as { hint?: string }).hint,
+        (error as { code?: string }).code,
+      ].filter(Boolean).join(" ")
+    : String(error ?? "");
+  return /is_jury|column.*does not exist|PGRST204|schema cache/i.test(text);
+}
+
 function storagePath(trackId: string) {
   return `track-comments/${trackId}.json`;
 }
@@ -142,20 +156,30 @@ async function readComments(admin: AdminClient, trackId: string): Promise<Stored
 async function readDatabaseComments(admin: AdminClient, trackId: string): Promise<StoredTrackComment[] | null> {
   const modern = await admin
     .from("listen_bar_track_comments")
-    .select("id, track_id, display_name, body, created_at, moderation_status")
+    .select("id, track_id, display_name, body, created_at, moderation_status, is_jury")
     .eq("track_id", trackId)
     .eq("moderation_status", "visible")
     .order("created_at", { ascending: true })
     .limit(COMMENT_LIMIT_PER_TRACK);
 
-  const result = modern.error && isMissingModerationColumn(modern.error)
+  const withoutJury = modern.error && isMissingJuryColumn(modern.error)
+    ? await admin
+        .from("listen_bar_track_comments")
+        .select("id, track_id, display_name, body, created_at, moderation_status")
+        .eq("track_id", trackId)
+        .eq("moderation_status", "visible")
+        .order("created_at", { ascending: true })
+        .limit(COMMENT_LIMIT_PER_TRACK)
+    : modern;
+
+  const result = withoutJury.error && isMissingModerationColumn(withoutJury.error)
     ? await admin
         .from("listen_bar_track_comments")
         .select("id, track_id, display_name, body, created_at")
         .eq("track_id", trackId)
         .order("created_at", { ascending: true })
         .limit(COMMENT_LIMIT_PER_TRACK)
-    : modern;
+    : withoutJury;
 
   if (result.error) {
     if (isMissingTrackCommentsTable(result.error)) return null;
@@ -168,6 +192,7 @@ async function readDatabaseComments(admin: AdminClient, trackId: string): Promis
     name: row.display_name,
     text: row.body,
     createdAt: row.created_at,
+    ...(row.is_jury ? { badge: "team" as const } : {}),
   }));
 }
 

@@ -2,7 +2,7 @@ import type { Lang } from "@/lib/locale";
 
 type BrandCopy = {
   about: string; partners: string; home: string; aboutLabel: string; partnersLabel: string;
-  aboutTitle: string[]; aboutLead: string; explore: string; community: string;
+  aboutTitle: string[]; aboutLead: string; juryNote: string; explore: string; community: string;
   mission: string[]; pillars: string[][]; policies: string[];
   partnersTitle: string[]; partnersLead: string; discuss: string; partnership: string;
   formats: string; rows: string[][]; emailTopic: string;
@@ -11,7 +11,7 @@ type BrandCopy = {
 
 const zh: BrandCopy = {
   about: "關於愛播歌", partners: "合作與聯絡", home: "精選", aboutLabel: "關於愛播歌", partnersLabel: "廣告與合作",
-  aboutTitle: ["讓好聲音", "被聽見。"], aboutLead: "從 AI 音樂出發，讓創作被聽見，也讓喜歡有回應。", explore: "探索音樂", community: "認識社群",
+  aboutTitle: ["讓好聲音", "被聽見。"], aboutLead: "從 AI 音樂出發，讓創作被聽見，也讓喜歡有回應。", juryNote: "「AIPOGER 評審團」的留言由 AI 協助起草，並由愛波哥親自審過才公開。", explore: "探索音樂", community: "認識社群",
   mission: ["為創作者，也為", "每雙願意聆聽的耳朵。"],
   pillars: [["聽見作品", "探索歌曲、MV 與創作者的聲音。"], ["留下回應", "用評論、評分與愛心，表達你的喜歡。"], ["累積舞台", "從作品出發，連結聽眾與創作者。"]],
   policies: ["原創與授權", "內容下架與權利通知", "聯絡愛播歌"],
@@ -21,7 +21,7 @@ const zh: BrandCopy = {
 };
 const en: BrandCopy = {
   about: "About AIPOGER", partners: "Partnerships", home: "Featured", aboutLabel: "About AIPOGER", partnersLabel: "Partnerships",
-  aboutTitle: ["Good music", "deserves to be heard."], aboutLead: "Starting with AI music. A place for creators to be heard, and listeners to respond.", explore: "Explore music", community: "Meet the community",
+  aboutTitle: ["Good music", "deserves to be heard."], aboutLead: "Starting with AI music. A place for creators to be heard, and listeners to respond.", juryNote: "Comments from AIPOGER 評審團 are drafted with AI and published only after 愛波哥 reviews them.", explore: "Explore music", community: "Meet the community",
   mission: ["For creators.", "For everyone who listens."], pillars: [["Discover music", "Find songs, music videos, and voices worth hearing."], ["Leave a response", "Share what you love with comments, ratings, and hearts."], ["Build a stage", "Connect listeners and creators through their work."]], policies: ["Original work & permissions", "Takedowns & rights notices", "Contact AIPOGER"],
   partnersTitle: ["Bring your brand", "into the music."], partnersLead: "From tool tutorials and music videos to themed events, make your brand part of a creator’s day.", discuss: "Let’s collaborate", partnership: "Partnership inquiries", formats: "Ways to work together",
   rows: [["Tools & tutorials", "Put your tools into a real creative workflow.", "For AI music and video tools, music hardware, courses, events, venues, music brands, and products that want to reach creators. Collaborations can include tutorials on YouTube @djapple2000 and social content that shows tools in use."], ["Music & video projects", "Build something together, from sound to screen.", "The brand should support music creation. AIPOGER works best when promotion lives inside real creator workflows, listener reactions, and tracks that are earning recognition. Formats can include song concepts, music videos, site exposure, and social content."], ["Themed events", "Give creators a reason to join in.", "Start light or build a full campaign: site exposure, social content, tutorial placement, theme battles, and performance reporting. Explore sponsored prompts, style weeks, creator challenges, airplay campaigns, or themed nights."]],

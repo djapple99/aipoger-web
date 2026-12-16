@@ -92,6 +92,7 @@ const submission = () => ({
   confirmedPlayback: true,
   confirmedRights: true,
   isMusicVideo: true,
+  lyrics: "雨停在門口",
 });
 test("signed previews expire, bind to the verified user, and reject tampering", () => {
   const signed = server.signLinkPreview(USER, media, metadata, 1000);
@@ -115,6 +116,7 @@ test("preview and rejected confirmations never insert tracks or consume an uploa
     { genre: "" },
     { previewToken: "bad" },
     { artist: "" },
+    { lyrics: "  ", isInstrumental: false },
   ])
     assert.equal(
       (await ui.post(request({ ...submission(), ...change }))).status,

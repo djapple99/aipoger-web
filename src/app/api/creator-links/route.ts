@@ -13,6 +13,7 @@ import {
 } from "@/lib/listen-bar-field-limits";
 import { readAllHomePages } from "@/lib/home-discovery";
 import { parseExternalMusic } from "@/lib/external-music";
+import { submissionLyricsSatisfied } from "@/lib/jury/lyrics";
 export const runtime = "nodejs";
 export async function POST(request: Request) {
   try {
@@ -59,6 +60,11 @@ export async function POST(request: Request) {
         { error: "TITLE_ARTIST_REQUIRED" },
         { status: 400 },
       );
+    const instrumental = body.isInstrumental === true;
+    const lyrics = typeof body.lyrics === "string" ? body.lyrics.trim().slice(0, 12000) : "";
+    const submittedKind = body.workKind === "album" ? "album" : "single";
+    if (!submissionLyricsSatisfied({ workKind: submittedKind, lyrics, instrumental }))
+      return NextResponse.json({ error: "LYRICS_REQUIRED" }, { status: 400 });
     // Existing file submissions can already have an MV link. Reuse that original
     // work rather than publishing the same creator's video under another ID.
     if (p.media.provider === "youtube") {
@@ -96,7 +102,9 @@ export async function POST(request: Request) {
       .from("listen_bar_tracks")
       .insert({
         id: requestId,
-        work_kind: body.workKind ?? "single",
+        work_kind: submittedKind,
+        lyrics: lyrics || null,
+        is_instrumental: submittedKind === "album" ? false : instrumental,
         credit_submission_confirmed: body.confirmedCredit === true,
         title,
         artist,

@@ -9,6 +9,7 @@ import { supabase } from "@/lib/supabase";
 import { MUSIC_GENRE_OPTIONS } from "@/lib/music-genres";
 import type { LinkPreview } from "@/lib/server-external-music";
 import ExternalMusicPlayer from "@/components/external-music-player";
+import { submissionLyricsSatisfied } from "@/lib/jury/lyrics";
 import styles from "@/components/creator-center.module.css";
 export default function CreatorLinkUpload({
   userId,
@@ -37,6 +38,8 @@ export default function CreatorLinkUpload({
     [error, setError] = useState(""),
     [success, setSuccess] = useState(false);
   const [description, setDescription] = useState("");
+  const [lyrics, setLyrics] = useState("");
+  const [instrumental, setInstrumental] = useState(false);
   const [retry, setRetry] = useState(0);
   const version = useRef(0),
     lock = useRef(false);
@@ -72,6 +75,7 @@ export default function CreatorLinkUpload({
           LINK_ALREADY_SUBMITTED: "這個作品連結已投稿過，請從我的作品編輯。",
           UPLOAD_LIMIT: "本期 7 天三首投稿額度已滿，刪除不退額度。",
           GENRE_REQUIRED: "請選擇曲風。",
+          LYRICS_REQUIRED: "請貼上歌詞，或勾選純音樂。",
         } as Record<string, string>
       )[code] ?? "投稿未完成，輸入已保留，請稍後重試。",
       (
@@ -86,6 +90,7 @@ export default function CreatorLinkUpload({
           UPLOAD_LIMIT:
             "Upload allowance is full; deletion does not refund it.",
           GENRE_REQUIRED: "Choose a genre.",
+          LYRICS_REQUIRED: "Add lyrics, or mark this as instrumental.",
         } as Record<string, string>
       )[code] ?? "Could not submit. Your input is retained; retry shortly.",
     );
@@ -110,6 +115,10 @@ export default function CreatorLinkUpload({
   }, [url, userId, retry]);
   const submit = async () => {
     if (lock.current || busy || !preview || !rights || !genre || !title.trim() || !artist.trim()) return;
+    if (!submissionLyricsSatisfied({ workKind, lyrics, instrumental })) {
+      setError(text("請貼上歌詞，或勾選純音樂。純音樂不會進入評審團。", "Add lyrics, or mark this as instrumental. Instrumentals are not reviewed.", "歌詞を貼るか、インストにチェック。インストは審査対象外です。", "가사를 넣거나 연주곡을 선택하세요. 연주곡은 심사하지 않습니다."));
+      return;
+    }
     lock.current = true;
     setBusy(true);
     setError("");
@@ -126,6 +135,8 @@ export default function CreatorLinkUpload({
         genre,
         isMusicVideo: mv,
         confirmedRights: rights,
+        lyrics,
+        isInstrumental: workKind === "album" ? false : instrumental,
       });
       submissionId.current = null; setConfirmedCredit(false);
       window.dispatchEvent(new CustomEvent("aipoger:credit"));
@@ -226,7 +237,7 @@ export default function CreatorLinkUpload({
               )}
             </p>
           ) : null}
-          {workKind === "album" ? <label>{text("專輯介紹", "Album introduction", "アルバム紹介", "앨범 소개")}<textarea value={description} maxLength={2000} onChange={e => setDescription(e.target.value)} disabled={busy} /></label> : null}
+          {workKind === "album" ? <label>{text("專輯介紹", "Album introduction", "アルバム紹介", "앨범 소개")}<textarea value={description} maxLength={2000} onChange={e => setDescription(e.target.value)} disabled={busy} /></label> : <label>{text("歌詞（必填）", "Lyrics (required)", "歌詞（必須）", "가사(필수)")}<textarea value={lyrics} maxLength={12000} onChange={e => setLyrics(e.target.value)} disabled={busy} placeholder={text("貼上歌詞。純音樂請勾選下方。", "Paste lyrics, or mark instrumental below.", "歌詞を貼るか、下でインストを選択。", "가사를 넣거나 아래에서 연주곡을 선택하세요.")} /></label>}
           <details className={styles.previewEdit}>
             <summary>
               {text(
@@ -311,6 +322,10 @@ export default function CreatorLinkUpload({
               )}
             </label>
           ) : null}
+          {workKind !== "album" ? <label className={styles.check}>
+            <input type="checkbox" checked={instrumental} disabled={busy} onChange={(e) => setInstrumental(e.target.checked)} />
+            {text("純音樂（沒有歌詞，不進入評審團）", "Instrumental (no lyrics, not reviewed)", "インスト（歌詞なし、審査対象外）", "연주곡(가사 없음, 심사 제외)")}
+          </label> : null}
           <label className={styles.check}>
             <input
               type="checkbox"
@@ -336,6 +351,7 @@ export default function CreatorLinkUpload({
               !genre ||
               !title.trim() ||
               !artist.trim() ||
+              (workKind !== "album" && !instrumental && !lyrics.trim()) ||
               creatorUploadLimitReached(quota) || (!!quota && quota.used >= 3 && !quota.unlimited && !confirmedCredit)
             }
             onClick={() => void submit()}

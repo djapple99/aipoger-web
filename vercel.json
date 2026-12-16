@@ -24,6 +24,18 @@
     {
       "path": "/api/cron/audio-uploads",
       "schedule": "45 * * * *"
+    },
+    {
+      "path": "/api/jury/select",
+      "schedule": "0 12 * * *"
+    },
+    {
+      "path": "/api/jury/publish",
+      "schedule": "*/10 13 * * *"
+    },
+    {
+      "path": "/api/jury/publish",
+      "schedule": "0 14 * * *"
     }
   ],
   "functions": {
@@ -69,6 +81,9 @@
       "regions": [
         "hnd1"
       ]
+    },
+    "src/app/api/jury/select/route.ts": {
+      "maxDuration": 120
     }
   }
 }
